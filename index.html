@@ -1,0 +1,887 @@
+
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نیشانەکانی بانگ - کوردستان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Traditional Arabic', 'Noto Naskh Arabic', 'Arial', sans-serif;
+            background: linear-gradient(rgba(0, 20, 10, 0.9), rgba(0, 30, 20, 0.95)), 
+                        url('https://images.pexels.com/photos/6994864/pexels-photo-6994864.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') center/cover fixed;
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        /* هامبەرگەر لانچەر */
+        .hamburger-launcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            cursor: pointer;
+        }
+
+        .hamburger-icon {
+            width: 70px;
+            height: 70px;
+            background: #d4a017;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 40px #ffaa33;
+            border: 3px solid #ffd966;
+            transition: 0.3s;
+        }
+
+        .hamburger-icon:hover {
+            transform: scale(1.1);
+            background: #e5b02e;
+        }
+
+        .hamburger-icon span {
+            width: 35px;
+            height: 5px;
+            background: #0a2a1a;
+            border-radius: 10px;
+        }
+
+        /* لانچەر ئایکۆنەکان */
+        .launcher-icons {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+
+        .launcher-icons.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .launcher-item {
+            width: 60px;
+            height: 60px;
+            background: #1a4a2a;
+            border: 2px solid #d4a017;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffd966;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(212, 160, 23, 0.7);
+        }
+
+        .launcher-item:hover {
+            background: #d4a017;
+            color: #0a2a1a;
+            transform: scale(1.1) translateX(-5px);
+        }
+
+        .launcher-item span {
+            font-size: 0.6em;
+            margin-top: 2px;
+        }
+
+        .menu-content {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 320px;
+            height: 100vh;
+            background: #0a2a1a;
+            border-left: 3px solid #d4a017;
+            z-index: 1000;
+            transition: 0.4s;
+            padding: 70px 15px 20px;
+            overflow-y: auto;
+        }
+
+        .menu-content.open {
+            right: 0;
+        }
+
+        .close-menu {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 2em;
+            color: #d4a017;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            background: #1a3a2a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #d4a017;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+            border-bottom: 1px solid #d4a017;
+            padding-bottom: 15px;
+        }
+
+        .menu-section-title {
+            font-size: 1.5em;
+            color: #ffd966;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        /* زمانەکان */
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .lang-btn {
+            background: #1a3a2a;
+            border: 1px solid #d4a017;
+            border-radius: 30px;
+            padding: 8px 5px;
+            color: #ffd966;
+            font-size: 1.1em;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .lang-btn:hover {
+            background: #d4a017;
+            color: #0a2a1a;
+        }
+
+        .lang-btn.active {
+            background: #d4a017;
+            color: #0a2a1a;
+            font-weight: bold;
+        }
+
+        /* شارەکان */
+        .cities-menu {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .city-menu-item {
+            background: #1a3a2a;
+            border: 1px solid #d4a017;
+            border-radius: 30px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            color: #ffd966;
+            font-size: 1.1em;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .city-menu-item:hover {
+            background: #d4a017;
+            color: #0a2a1a;
+        }
+
+        .city-menu-item.active {
+            background: #d4a017;
+            color: #0a2a1a;
+            font-weight: bold;
+        }
+
+        /* وێردەکان */
+        .wird-card {
+            background: #1a3a2a;
+            border: 1px solid #d4a017;
+            border-radius: 25px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .wird-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .wird-name {
+            font-size: 1.2em;
+            color: #ffd966;
+            font-weight: bold;
+        }
+
+        .wird-badge {
+            background: #d4a017;
+            color: #0a2a1a;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .wird-arabic {
+            font-size: 1.4em;
+            color: #ffffff;
+            text-align: center;
+            margin: 10px 0;
+            font-family: 'Traditional Arabic', serif;
+        }
+
+        .wird-translation {
+            font-size: 1em;
+            color: #ffd966;
+            text-align: center;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        .wird-counter {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0a2a1a;
+            border-radius: 30px;
+            padding: 8px 15px;
+        }
+
+        .counter-num {
+            font-size: 1.6em;
+            color: #ffd966;
+        }
+
+        .counter-btn {
+            background: #d4a017;
+            border: none;
+            border-radius: 25px;
+            padding: 6px 18px;
+            color: #0a2a1a;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* زیکرەکان */
+        .dhikr-card {
+            background: #1a3a2a;
+            border: 1px solid #d4a017;
+            border-radius: 25px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .dhikr-arabic {
+            font-size: 1.2em;
+            color: #ffd966;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .dhikr-counter {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0a2a1a;
+            border-radius: 30px;
+            padding: 5px 12px;
+        }
+
+        /* قورئان */
+        .quran-search {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .quran-input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #d4a017;
+            background: #1a3a2a;
+            color: #ffd966;
+            font-size: 1em;
+        }
+
+        .quran-btn {
+            background: #d4a017;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 15px;
+            color: #0a2a1a;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .quran-ayat {
+            background: #1a3a2a;
+            border-radius: 25px;
+            padding: 15px;
+            border: 1px solid #d4a017;
+            font-size: 1.3em;
+            text-align: center;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* زانیاری */
+        .social-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #1a3a2a;
+            border-radius: 40px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border: 1px solid #d4a017;
+        }
+
+        .social-icon {
+            font-size: 1.5em;
+        }
+
+        .social-text {
+            font-size: 1.1em;
+            color: #ffd966;
+        }
+
+        .creator-text {
+            text-align: center;
+            font-size: 1.3em;
+            color: #ffd966;
+            margin: 15px 0;
+        }
+
+        /* کۆنتەینەری سەرەکی */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(10, 35, 20, 0.92);
+            backdrop-filter: blur(10px);
+            border: 2px solid #d4a017;
+            border-radius: 30px;
+            padding: 15px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a3a2a;
+            padding: 10px 20px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            border: 1px solid #d4a017;
+            font-size: 1.1em;
+            color: #ffd966;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .date-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* گریدی کاتەکانی نوێژ */
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .prayer-card {
+            background: #0a2a1a;
+            border: 1px solid #d4a017;
+            border-radius: 20px;
+            padding: 12px 3px;
+            text-align: center;
+        }
+
+        .prayer-card .name {
+            font-size: 1.2em;
+            color: #ffd966;
+            margin-bottom: 5px;
+        }
+
+        .prayer-card .time {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .prayer-card .period {
+            font-size: 0.9em;
+            color: #d4a017;
+            margin-top: 3px;
+        }
+
+        /* بانگی داهاتوو */
+        .next-prayer-box {
+            background: #1a4a2a;
+            border: 2px solid #ffaa33;
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .next-info .small {
+            font-size: 1em;
+            color: #ffd966;
+        }
+
+        .next-info .big {
+            font-size: 1.8em;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .countdown-circle {
+            background: #0a1f0a;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 2px solid #ffaa33;
+        }
+
+        .countdown-circle .digits {
+            font-size: 2em;
+            color: #ffd966;
+            font-family: monospace;
+        }
+
+        /* بەشی سوودبەخش */
+        .benefit-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #0a2a1a;
+            border: 2px solid #d4a017;
+            border-radius: 30px;
+        }
+
+        .benefit-title {
+            text-align: center;
+            font-size: 1.3em;
+            color: #ffd966;
+            margin-bottom: 15px;
+        }
+
+        .benefit-items {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .benefit-item {
+            background: #1a3a2a;
+            border: 1px solid #d4a017;
+            border-radius: 25px;
+            padding: 12px 5px;
+            text-align: center;
+        }
+
+        .benefit-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .benefit-text {
+            font-size: 1.1em;
+            color: #ffd966;
+        }
+
+        .benefit-desc {
+            font-size: 0.9em;
+            color: #ffffff;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .prayer-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .benefit-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- هەمبەرگەر لانچەر -->
+<div class="hamburger-launcher" onclick="toggleLauncher()">
+    <div class="hamburger-icon">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</div>
+
+<!-- لانچەر ئایکۆنەکان -->
+<div class="launcher-icons" id="launcherIcons">
+    <div class="launcher-item" onclick="showWidget('language')">🌐<span>زمان</span></div>
+    <div class="launcher-item" onclick="showWidget('cities')">🏙️<span>شار</span></div>
+    <div class="launcher-item" onclick="showWidget('wird')">📖<span>وێرد</span></div>
+    <div class="launcher-item" onclick="showWidget('quran')">📚<span>قورئان</span></div>
+    <div class="launcher-item" onclick="showWidget('info')">ℹ️<span>زانین</span></div>
+</div>
+
+<!-- مێنۆ -->
+<div class="menu-content" id="menuPanel">
+    <div class="close-menu" onclick="toggleMenu()">×</div>
+    
+    <div class="menu-section" id="languageSection">
+        <div class="menu-section-title">🌐 زمانەکان</div>
+        <div class="language-grid">
+            <div class="lang-btn active" onclick="changeLanguage('ckb', this)">کوردی</div>
+            <div class="lang-btn" onclick="changeLanguage('ar', this)">العربية</div>
+            <div class="lang-btn" onclick="changeLanguage('en', this)">English</div>
+        </div>
+    </div>
+
+    <div class="menu-section" id="citiesSection" style="display: none;">
+        <div class="menu-section-title">🏙️ شارەکان</div>
+        <div class="cities-menu" id="citiesMenu"></div>
+    </div>
+
+    <!-- بەشی وێرد -->
+    <div class="menu-section" id="wirdSection" style="display: none;">
+        <div class="menu-section-title">📖 وێردەکان</div>
+        
+        <!-- وێردی بەیانیان -->
+        <div class="wird-card">
+            <div class="wird-header">
+                <span class="wird-name">وێردی بەیانیان</span>
+                <span class="wird-badge">١٠٠ جار</span>
+            </div>
+            <div class="wird-arabic">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+            <div class="wird-translation">پاکی و سوپاس بۆ خوا</div>
+            <div class="wird-counter">
+                <span class="counter-num" id="wird1">0</span>
+                <button class="counter-btn" onclick="increaseCount('wird1', 10)">+١٠</button>
+            </div>
+        </div>
+
+        <div class="wird-card">
+            <div class="wird-header">
+                <span class="wird-name">وێردی ئێواران</span>
+                <span class="wird-badge">١٠٠ جار</span>
+            </div>
+            <div class="wird-arabic">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ</div>
+            <div class="wird-translation">خوایە درود بنێرە بۆ محەممەد</div>
+            <div class="wird-counter">
+                <span class="counter-num" id="wird2">0</span>
+                <button class="counter-btn" onclick="increaseCount('wird2', 10)">+١٠</button>
+            </div>
+        </div>
+
+        <div class="wird-card">
+            <div class="wird-header">
+                <span class="wird-name">ئیخلاس</span>
+                <span class="wird-badge">١١ جار</span>
+            </div>
+            <div class="wird-arabic">قُلْ هُوَ اللَّهُ أَحَدٌ</div>
+            <div class="wird-translation">سورەتی ئیخلاس</div>
+            <div class="wird-counter">
+                <span class="counter-num" id="wird3">0</span>
+                <button class="counter-btn" onclick="increaseCount('wird3', 1)">+١</button>
+            </div>
+        </div>
+
+        <div class="wird-card">
+            <div class="wird-header">
+                <span class="wird-name">ئایەتولکورسی</span>
+                <span class="wird-badge">٣ جار</span>
+            </div>
+            <div class="wird-arabic">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ</div>
+            <div class="wird-translation">ئایەتولکورسی</div>
+            <div class="wird-counter">
+                <span class="counter-num" id="wird4">0</span>
+                <button class="counter-btn" onclick="increaseCount('wird4', 1)">+١</button>
+            </div>
+        </div>
+
+        <div class="wird-card">
+            <div class="wird-header">
+                <span class="wird-name">تەسبیحاتی فەجر</span>
+                <span class="wird-badge">١٠٠ جار</span>
+            </div>
+            <div class="wird-arabic">سُبْحَانَ اللَّهِ الْعَظِيمِ</div>
+            <div class="wird-translation">پاکی بۆ خوای گەورە</div>
+            <div class="wird-counter">
+                <span class="counter-num" id="wird5">0</span>
+                <button class="counter-btn" onclick="increaseCount('wird5', 10)">+١٠</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-section" id="quranSection" style="display: none;">
+        <div class="menu-section-title">📖 قورئان</div>
+        <div class="quran-search">
+            <input type="text" class="quran-input" id="surahInput" placeholder="سوورەت:ئایەت">
+            <button class="quran-btn" onclick="searchQuran()">بگەڕێ</button>
+        </div>
+        <div class="quran-ayat" id="quranVerse">﷽</div>
+    </div>
+
+    <div class="menu-section" id="infoSection" style="display: none;">
+        <div class="menu-section-title">ℹ️ زانیاری</div>
+        <div class="creator-text">✨ دروستکراوە لەلایەن مالیکەوە ✨</div>
+        <div class="social-item">
+            <span class="social-icon">📱</span>
+            <span class="social-text">تک تۆک: i7.3xq</span>
+        </div>
+        <div class="social-item">
+            <span class="social-icon">👻</span>
+            <span class="social-text">سناپ: malikfaisall123</span>
+        </div>
+    </div>
+</div>
+
+<!-- کۆنتەینەری سەرەکی -->
+<div class="container">
+    <div class="top-bar" id="dateBar"></div>
+
+    <div class="prayer-grid" id="prayerContainer"></div>
+
+    <div class="next-prayer-box" id="nextPrayerBox">
+        <div class="next-info">
+            <div class="small" id="nextLabel">بانگی داهاتوو</div>
+            <div class="big" id="nextPrayerName">بەیان</div>
+        </div>
+        <div class="countdown-circle">
+            <div class="digits" id="countdownDisplay">00:00:00</div>
+            <div id="remainingLabel">ماوە بۆ بانگ</div>
+        </div>
+    </div>
+
+    <!-- بەشی سوودبەخش -->
+    <div class="benefit-section">
+        <div class="benefit-title">✨ چاکەکان ✨</div>
+        <div class="benefit-items">
+            <div class="benefit-item">
+                <div class="benefit-icon">🕌</div>
+                <div class="benefit-text">نوێژ</div>
+                <div class="benefit-desc">کەوا نوێژ بکەیت ڕووناکی دڵت</div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">📿</div>
+                <div class="benefit-text">تەسبیح</div>
+                <div class="benefit-desc">٣٣ جار سەرەتا و کۆتایی</div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">🤲</div>
+                <div class="benefit-text">دوعا</div>
+                <div class="benefit-desc">دوعا چەکی موسڵمانە</div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">📖</div>
+                <div class="benefit-text">قورئان</div>
+                <div class="benefit-desc">هەر پیتێک ١٠ چاکە</div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">💝</div>
+                <div class="benefit-text">سەدەقە</div>
+                <div class="benefit-desc">بە کەمیش بێت خێرە</div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">🕋</div>
+                <div class="benefit-text">ڕۆژوو</div>
+                <div class="benefit-desc">تەندروستی و پاداشت</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const translations = {
+        ckb: {
+            prayerNames: ['بەیان', 'خۆرهەڵات', 'نیوەڕۆ', 'عەسر', 'شێڤان', 'خەوتن'],
+            periods: ['بەیانی', 'بەیانی', 'نیوەڕۆ', 'ئێوارە', 'ئێوارە', 'شەو'],
+            nextLabel: 'بانگی داهاتوو',
+            remainingLabel: 'ماوە بۆ بانگ',
+            months: ['کانوونی دووەم', 'شوبات', 'ئازار', 'نیسان', 'ئایار', 'حوزەیران', 'تەمموز', 'ئاب', 'ئەیلوول', 'تشرینی یەکەم', 'تشرینی دووەم', 'کانوونی یەکەم'],
+            islamicMonths: ['موحەڕڕەم', 'سەفەر', 'ڕەبیعولئەووەل', 'ڕەبیعولئاخیر', 'جومادەلئوولا', 'جومادەلئاخیر', 'ڕەجەب', 'شەعبان', 'ڕەمەزان', 'شەووال', 'زولقەعدە', 'زولحەججە'],
+            days: ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە']
+        },
+        ar: {
+            prayerNames: ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'],
+            periods: ['صباحاً', 'صباحاً', 'ظهراً', 'عصراً', 'مساءً', 'ليلاً'],
+            nextLabel: 'الأذان القادم',
+            remainingLabel: 'متبقي للأذان',
+            months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+            islamicMonths: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+            days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+        },
+        en: {
+            prayerNames: ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
+            periods: ['AM', 'AM', 'PM', 'PM', 'PM', 'PM'],
+            nextLabel: 'Next Prayer',
+            remainingLabel: 'Time Remaining',
+            months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+            islamicMonths: ['Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'],
+            days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        }
+    };
+
+    const cities = [
+        { name: 'هەولێر', nameAr: 'أربيل', nameEn: 'Erbil', hours: [4, 6, 12, 15, 18, 19], minutes: [30, 0, 15, 30, 0, 30] },
+        { name: 'سلێمانی', nameAr: 'السليمانية', nameEn: 'Sulaymaniyah', hours: [4, 6, 12, 15, 18, 19], minutes: [32, 2, 17, 32, 2, 32] },
+        { name: 'دهۆک', nameAr: 'دهوك', nameEn: 'Duhok', hours: [4, 5, 12, 15, 17, 19], minutes: [28, 58, 13, 28, 58, 28] },
+        { name: 'کەرکوک', nameAr: 'كركوك', nameEn: 'Kirkuk', hours: [4, 6, 12, 15, 18, 19], minutes: [35, 5, 20, 35, 5, 35] },
+        { name: 'ھەڵەبجە', nameAr: 'حلبجة', nameEn: 'Halabja', hours: [4, 6, 12, 15, 18, 19], minutes: [33, 3, 18, 33, 3, 33] }
+    ];
+
+    let currentLang = 'ckb';
+    let activeCity = 0;
+
+    function toggleLauncher() {
+        document.getElementById('launcherIcons').classList.toggle('show');
+    }
+
+    function toggleMenu() {
+        document.getElementById('menuPanel').classList.toggle('open');
+    }
+
+    function showWidget(section) {
+        document.getElementById('launcherIcons').classList.remove('show');
+        ['languageSection', 'citiesSection', 'wirdSection', 'quranSection', 'infoSection'].forEach(s => {
+            document.getElementById(s).style.display = 'none';
+        });
+        document.getElementById(section + 'Section').style.display = 'block';
+        document.getElementById('menuPanel').classList.add('open');
+        if (section === 'cities') showCitiesInMenu();
+    }
+
+    function changeLanguage(lang, btn) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateUIText();
+    }
+
+    function updateUIText() {
+        showPrayerTimes();
+        updateNextPrayer();
+        updateDateBar();
+        document.getElementById('nextLabel').textContent = translations[currentLang].nextLabel;
+        document.getElementById('remainingLabel').textContent = translations[currentLang].remainingLabel;
+    }
+
+    function formatTo12Hour(hour, minute) {
+        const period = hour >= 12 ? 'PM' : 'AM';
+        let displayHour = hour % 12 || 12;
+        return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
+    }
+
+    function showPrayerTimes() {
+        const city = cities[activeCity];
+        const names = translations[currentLang].prayerNames;
+        const periods = translations[currentLang].periods;
+        let html = '';
+        for (let i = 0; i < 6; i++) {
+            html += `<div class="prayer-card"><div class="name">${names[i]}</div><div class="time">${formatTo12Hour(city.hours[i], city.minutes[i])}</div><div class="period">${periods[i]}</div></div>`;
+        }
+        document.getElementById('prayerContainer').innerHTML = html;
+    }
+
+    function showCitiesInMenu() {
+        let html = '';
+        cities.forEach((city, index) => {
+            let name = city.name;
+            if (currentLang === 'ar') name = city.nameAr;
+            if (currentLang === 'en') name = city.nameEn;
+            html += `<div class="city-menu-item ${index === activeCity ? 'active' : ''}" onclick="changeCity(${index})">${name}</div>`;
+        });
+        document.getElementById('citiesMenu').innerHTML = html;
+    }
+
+    function changeCity(index) {
+        activeCity = index;
+        showPrayerTimes();
+        showCitiesInMenu();
+        updateNextPrayer();
+    }
+
+    function updateNextPrayer() {
+        const now = new Date();
+        const current = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const city = cities[activeCity];
+        let nextIdx = -1, nextSec = 0;
+        for (let i = 0; i < 6; i++) {
+            let sec = city.hours[i] * 3600 + city.minutes[i] * 60;
+            if (sec > current) { nextIdx = i; nextSec = sec; break; }
+        }
+        if (nextIdx === -1) { nextIdx = 0; nextSec = city.hours[0] * 3600 + city.minutes[0] * 60 + 86400; }
+        let diff = nextSec - current;
+        if (diff < 0) diff += 86400;
+        document.getElementById('nextPrayerName').textContent = translations[currentLang].prayerNames[nextIdx];
+        document.getElementById('countdownDisplay').textContent = 
+            `${Math.floor(diff/3600).toString().padStart(2,'0')}:${Math.floor((diff%3600)/60).toString().padStart(2,'0')}:${(diff%60).toString().padStart(2,'0')}`;
+    }
+
+    function updateDateBar() {
+        const now = new Date();
+        const d = now.getDate(), m = now.getMonth(), y = now.getFullYear();
+        const hijriYear = Math.floor(y - 622 + (y - 622) / 33);
+        const hijriMonth = (m + 1) % 12;
+        document.getElementById('dateBar').innerHTML = `
+            <div class="date-item">📅 ${d} ${translations[currentLang].months[m]} ${y}</div>
+            <div class="date-item">🕋 ${d} ${translations[currentLang].islamicMonths[hijriMonth]} ${hijriYear}</div>
+            <div class="date-item">📆 ${translations[currentLang].days[now.getDay()]}</div>
+            <div class="date-item">⏰ ${formatTo12Hour(now.getHours(), now.getMinutes())}</div>
+        `;
+    }
+
+    function increaseCount(id, step) {
+        let el = document.getElementById(id);
+        el.textContent = parseInt(el.textContent) + step;
+    }
+
+    function searchQuran() {
+        let input = document.getElementById('surahInput').value;
+        document.getElementById('quranVerse').innerHTML = `﷽<br>${input || 'بِسْمِ اللَّهِ'}`;
+    }
+
+    window.onload = function() {
+        showCitiesInMenu();
+        showPrayerTimes();
+        updateNextPrayer();
+        updateDateBar();
+        setInterval(updateNextPrayer, 1000);
+        setInterval(updateDateBar, 1000);
+    };
+</script>
+
+</body>
+</html>
+```
